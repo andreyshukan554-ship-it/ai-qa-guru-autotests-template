@@ -1,0 +1,36 @@
+# Настройки абляции: bench/run_ablation.py. Агент - любой, кто запускается командой.
+
+[agent]
+name = "claude-code"
+# {prompt} - текст задачи из bench/task.md, {model} - модель ниже (пусто - модель агента по умолчанию).
+# --setting-sources project: без личных настроек, плагинов и скиллов из ~/.claude, иначе они
+#   смешаются с текстами проекта (проверено: остаются только скиллы проекта и встроенные).
+# --output-format json: в конце агент печатает стоимость, время и токены - их забирает stats.
+command = [
+  "claude", "-p", "{prompt}",
+  "--model", "{model}",
+  "--setting-sources", "project",
+  "--output-format", "json",
+  "--permission-mode", "acceptEdits",
+  "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", "Skill",
+  "Bash(make:*)", "Bash(uv:*)", "Bash(python:*)", "Bash(python3:*)", "Bash(ls:*)", "Bash(cat:*)",
+]
+model = "sonnet"
+timeout_s = 1800
+stats = "claude-json"   # claude-json - разбирать JSON Claude Code; none - другой агент
+
+# Пример для другого агента (проверь флаги по его документации):
+# command = ["codex", "exec", "--full-auto", "{prompt}"]
+# stats = "none"
+
+[run]
+task = "bench/task.md"
+conditions = ["A-full", "B-domain", "C-minimal"]   # от большего текста к меньшему
+repeats = 3
+test_files = ["tests/api/test_bench.py"]
+req = ["BS-10", "BS-12"]
+
+# Правило решения из bench/preregistration.md. Меняется только ДО прогонов.
+[decision]
+metric = "score"
+min_delta = 2

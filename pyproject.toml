@@ -1,0 +1,25 @@
+[project]
+name = "qaguru-ai-autotests-template"
+version = "1.0.0"
+description = "Шаблон проекта автотестов UI + API, готового к работе с AI-агентом (QA.GURU AI-First QA Engineer)"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "pytest>=8.2",
+    "httpx>=0.27",
+    "allure-pytest>=2.13",
+    "pytest-playwright>=0.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["_bad_examples", ".*", "__pycache__", "node_modules"]
+addopts = "-q -p no:cacheprovider --strict-markers -m 'not known_bug'"
+markers = [
+    "req(*ids): правила из specs/requirements.md, которые проверяет тест",
+    "known_bug: тест на известный баг сервиса - красный, пока баг не исправят (make test-bugs)",
+]
+filterwarnings = ["ignore::DeprecationWarning"]

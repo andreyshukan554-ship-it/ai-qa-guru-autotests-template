@@ -1,0 +1,92 @@
+[
+  {
+    "condition": "A-full",
+    "repeat": 1,
+    "agent_exit": 0,
+    "seconds": 33.1,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "B-domain",
+    "repeat": 1,
+    "agent_exit": 0,
+    "seconds": 38.2,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "C-minimal",
+    "repeat": 1,
+    "agent_exit": 0,
+    "seconds": 27.8,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "A-full",
+    "repeat": 2,
+    "agent_exit": 0,
+    "seconds": 31.0,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "B-domain",
+    "repeat": 2,
+    "agent_exit": 0,
+    "seconds": 110.6,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "C-minimal",
+    "repeat": 2,
+    "agent_exit": 0,
+    "seconds": 27.9,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "A-full",
+    "repeat": 3,
+    "agent_exit": 0,
+    "seconds": 29.4,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "B-domain",
+    "repeat": 3,
+    "agent_exit": 0,
+    "seconds": 39.5,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  },
+  {
+    "condition": "C-minimal",
+    "repeat": 3,
+    "agent_exit": 0,
+    "seconds": 36.5,
+    "status": "ok",
+    "score_exit": 0,
+    "workdir": "удалена",
+    "score_output": ""
+  }
+]

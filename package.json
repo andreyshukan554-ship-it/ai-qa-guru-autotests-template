@@ -1,0 +1,12 @@
+{
+  "name": "qaguru-ai-autotests-template",
+  "private": true,
+  "description": "Allure 3 для отчетов автотестов",
+  "scripts": {
+    "report": "allure generate allure-results",
+    "report:open": "allure open"
+  },
+  "devDependencies": {
+    "allure": "3.33.0"
+  }
+}

@@ -1,0 +1,10 @@
+time,label,commit,collected,collect_errors,passed,failed,lint_violations,req_covered,req_target,defect_caught,score,cost_usd,tokens,duration_s,files
+2026-12-07T11:54:22,A-full,7ca850c-dirty,7,0,4,3,0,BS-10 BS-12,BS-10 BS-12,True,10,0.1554518,289271,32.4,tests/api/test_bench.py
+2026-12-07T11:55:02,B-domain,3c2700a-dirty,6,0,4,2,0,BS-10 BS-12,BS-10 BS-12,True,10,0.1539059,305463,37.8,tests/api/test_bench.py
+2026-12-07T11:55:31,C-minimal,1e6a97d-dirty,7,0,4,3,0,BS-10 BS-12,BS-10 BS-12,True,10,0.1282241,233380,27.4,tests/api/test_bench.py
+2026-12-07T11:56:03,A-full,deca59e-dirty,6,0,3,3,0,BS-10 BS-12,BS-10 BS-12,True,10,0.1454733,255788,30.3,tests/api/test_bench.py
+2026-12-07T11:57:55,B-domain,0b75cf6-dirty,5,0,4,1,0,BS-10 BS-12,BS-10 BS-12,True,10,0.17958880000000002,395929,110.1,tests/api/test_bench.py
+2026-12-07T11:58:23,C-minimal,02f81ff-dirty,5,0,1,4,0,BS-10 BS-12,BS-10 BS-12,True,10,0.13358119999999998,212229,27.5,tests/api/test_bench.py
+2026-12-07T11:58:54,A-full,42916d5-dirty,5,0,3,2,0,BS-10 BS-12,BS-10 BS-12,True,10,0.14672259999999998,319202,29.0,tests/api/test_bench.py
+2026-12-07T11:59:35,B-domain,8770fbe-dirty,6,0,4,2,0,BS-10 BS-12,BS-10 BS-12,True,10,0.1672973,391313,38.8,tests/api/test_bench.py
+2026-12-07T12:00:12,C-minimal,6737ed5-dirty,9,0,5,4,0,BS-10 BS-12,BS-10 BS-12,True,10,0.1426642,265505,36.1,tests/api/test_bench.py

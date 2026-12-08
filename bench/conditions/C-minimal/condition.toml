@@ -1,0 +1,14 @@
+# C-minimal: только корневой AGENTS.md, сокращенный до команд и границ.
+title = "C-minimal: корневой AGENTS.md, только команды и границы"
+remove = [
+  ".agents",
+  ".claude/skills",
+  "tests/ui/AGENTS.md",
+  "tests/AGENTS.md",
+  "specs/constitution.md",
+  "specs/README.md",
+  "specs/features",
+  "docs",
+]
+[keep_sections]
+"AGENTS.md" = ["Проект", "Команды", "Границы"]

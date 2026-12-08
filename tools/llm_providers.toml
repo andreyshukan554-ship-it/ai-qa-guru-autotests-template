@@ -1,0 +1,194 @@
+# Провайдеры для Claude Code: make agent перебирает их сверху вниз и берет первый,
+# у которого есть ключ в окружении или в .env. Как это работает - docs/models/README.md.
+#
+# Здесь только провайдеры с Anthropic-совместимым API (формат Messages): Claude Code
+# говорит только на нем. YandexGPT, GigaChat, Cloud.ru, Groq, Gemini дают только
+# OpenAI-совместимый API, напрямую не подключаются (нужен переводчик вроде LiteLLM).
+#
+# Поля:
+#   kind        anthropic - сам Anthropic; gateway - чужой Anthropic-совместимый адрес;
+#               local - сервер на твоем компьютере (берется, если задана модель и сервер отвечает)
+#   key_env     переменная с ключом. Имена те же, что в тренажере: один .env на оба проекта
+#   base_url    адрес API без /v1 (Claude Code сам добавит /v1/messages); url_env - переопределить
+#   model       основная модель; fast_model - для быстрых задач и субагентов (нет - та же)
+#   model_env, fast_model_env - переменные, которыми модели меняются в .env
+#   extra       дополнительные переменные из инструкции провайдера (окружение важнее)
+#   checked     false - профиль собран по документации провайдера, живьем не проверен
+# Модели у провайдеров меняются часто. Перед уроком сверь имена со страницей docs.
+
+[anthropic]
+title = "Anthropic: ключ API или вход по подписке"
+kind = "anthropic"
+key_env = "ANTHROPIC_API_KEY"
+model_env = "CLAUDE_MODEL"
+pay = "зарубежная карта или подписка Claude; Россию не обслуживает"
+signup = "https://platform.claude.com/"
+docs = "https://code.claude.com/docs/en/setup"
+checked = true
+
+[deepseek]
+title = "DeepSeek"
+kind = "gateway"
+key_env = "DEEPSEEK_API_KEY"
+base_url = "https://api.deepseek.com/anthropic"
+model = "deepseek-flash[1m]"
+fast_model = "deepseek-flash"
+model_env = "DEEPSEEK_MODEL"
+fast_model_env = "DEEPSEEK_FAST_MODEL"
+pay = "зарубежная карта"
+signup = "https://platform.deepseek.com/"
+docs = "https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code"
+checked = false
+
+[proxyapi]
+title = "ProxyAPI (оплата в рублях)"
+kind = "gateway"
+key_env = "PROXYAPI_API_KEY"
+base_url = "https://api.proxyapi.ru"
+model = "moonshotai/kimi-k3.1-pro"
+fast_model = "deepseek/deepseek-v4.1-flash"
+model_env = "PROXYAPI_MODEL"
+fast_model_env = "PROXYAPI_FAST_MODEL"
+pay = "рубли, карта или СБП"
+signup = "https://proxyapi.ru/docs/quickstart"
+docs = "https://proxyapi.ru/docs/anthropic-claude-code"
+checked = false
+
+[polza]
+title = "Polza.ai (оплата в рублях)"
+kind = "gateway"
+key_env = "POLZA_API_KEY"
+base_url = "https://polza.ai/api"
+model = "anthropic/claude-sonnet-4.6"
+fast_model = "anthropic/claude-haiku-4.5"
+model_env = "POLZA_MODEL"
+fast_model_env = "POLZA_FAST_MODEL"
+pay = "рубли, карта или СБП"
+signup = "https://polza.ai/"
+docs = "https://polza.ai/docs/integracii/claude-code"
+checked = false
+
+[aitunnel]
+title = "AITUNNEL (оплата в рублях)"
+kind = "gateway"
+key_env = "AITUNNEL_API_KEY"
+base_url = "https://api.aitunnel.ru"
+url_env = "AITUNNEL_BASE_URL"
+model = "claude-sonnet-4.6"
+model_env = "AITUNNEL_MODEL"
+fast_model_env = "AITUNNEL_FAST_MODEL"
+pay = "рубли, карта или СБП, от 500 руб."
+signup = "https://aitunnel.ru/"
+docs = "https://aitunnel.ru/docs/claude-code"
+checked = false
+
+[openrouter]
+title = "OpenRouter"
+kind = "gateway"
+key_env = "OPENROUTER_API_KEY"
+base_url = "https://openrouter.ai/api"
+model = "~anthropic/claude-sonnet-latest"
+fast_model = "~anthropic/claude-haiku-latest"
+model_env = "OPENROUTER_MODEL"
+fast_model_env = "OPENROUTER_FAST_MODEL"
+pay = "зарубежная карта или криптовалюта"
+signup = "https://openrouter.ai/keys"
+docs = "https://openrouter.ai/docs/guides/guides/claude-code-integration"
+checked = false
+
+[kimi]
+title = "Moonshot Kimi"
+kind = "gateway"
+key_env = "KIMI_API_KEY"
+base_url = "https://api.moonshot.ai/anthropic"
+model = "kimi-k3[1m]"
+model_env = "KIMI_MODEL"
+fast_model_env = "KIMI_FAST_MODEL"
+pay = "зарубежная карта"
+signup = "https://platform.kimi.ai/"
+docs = "https://platform.kimi.ai/docs/guide/claude-code-kimi.md"
+checked = false
+
+[zai]
+title = "Z.ai GLM"
+kind = "gateway"
+key_env = "ZAI_API_KEY"
+base_url = "https://api.z.ai/api/anthropic"
+model = "glm-5.4[1m]"
+fast_model = "glm-5.3-flash[1m]"
+model_env = "ZAI_MODEL"
+fast_model_env = "ZAI_FAST_MODEL"
+pay = "зарубежная карта"
+signup = "https://z.ai/"
+docs = "https://docs.z.ai/devpack/tool/claude"
+checked = false
+extra = { API_TIMEOUT_MS = "3000000" }
+
+[minimax]
+title = "MiniMax"
+kind = "gateway"
+key_env = "MINIMAX_API_KEY"
+base_url = "https://api.minimax.io/anthropic"
+model = "MiniMax-M4[1m]"
+model_env = "MINIMAX_MODEL"
+fast_model_env = "MINIMAX_FAST_MODEL"
+pay = "зарубежная карта"
+signup = "https://platform.minimax.io/"
+docs = "https://platform.minimax.io/docs/token-plan/claude-code"
+checked = false
+
+[qwen]
+title = "Qwen (Alibaba Model Studio, оплата по факту)"
+kind = "gateway"
+key_env = "DASHSCOPE_API_KEY"
+base_url = "https://dashscope-intl.aliyuncs.com/apps/anthropic"
+url_env = "DASHSCOPE_ANTHROPIC_URL"
+model = "qwen3.7-max"
+fast_model = "qwen3.6-flash"
+model_env = "QWEN_MODEL"
+fast_model_env = "QWEN_FAST_MODEL"
+pay = "зарубежная карта"
+signup = "https://www.alibabacloud.com/help/en/model-studio/new-free-quota"
+docs = "https://www.alibabacloud.com/help/en/model-studio/claude-code"
+checked = false
+
+[xiaomi]
+title = "Xiaomi MiMo (оплата по факту)"
+kind = "gateway"
+key_env = "MIMO_API_KEY"
+base_url = "https://api.xiaomimimo.com/anthropic"
+url_env = "MIMO_ANTHROPIC_URL"
+model = "mimo-v2.6-pro"
+model_env = "MIMO_MODEL"
+fast_model_env = "MIMO_FAST_MODEL"
+pay = "в долларах; оплата российскими картами не проверена"
+signup = "https://platform.xiaomimimo.com/"
+docs = "https://mimo.mi.com/docs/en-US/integration/claudecode.md"
+checked = false
+
+[ollama]
+title = "Ollama: локальная модель или облачная с суффиксом :cloud"
+kind = "local"
+base_url = "http://localhost:11434"
+url_env = "OLLAMA_URL"
+health = "/api/version"
+token = "ollama"
+model_env = "OLLAMA_MODEL"
+pay = "бесплатно, считает твой компьютер (:cloud - облако Ollama)"
+signup = "https://ollama.com/download"
+docs = "https://docs.ollama.com/integrations/claude-code"
+checked = false
+
+[lmstudio]
+title = "LM Studio"
+kind = "local"
+base_url = "http://localhost:1234"
+url_env = "LMSTUDIO_URL"
+health = "/v1/models"
+token = "lmstudio"
+model_env = "LMSTUDIO_MODEL"
+pay = "бесплатно, считает твой компьютер"
+signup = "https://lmstudio.ai/"
+docs = "https://lmstudio.ai/docs/integrations/claude-code"
+checked = false
+extra = { CLAUDE_CODE_ATTRIBUTION_HEADER = "0" }

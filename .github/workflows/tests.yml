@@ -1,0 +1,83 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"   # каждую ночь: живой стенд мог измениться
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    env:
+      BOOKSHELF_URL: https://qahacking.up.railway.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Зависимости
+        run: |
+          uv sync --frozen
+          uv run playwright install --with-deps chromium
+          npm ci
+      - name: Скиллы, тест-дизайн и линтер тестов
+        run: |
+          uv run python tools/check_skills.py
+          for d in specs/features/*/; do uv run python .agents/skills/test-design/scripts/check_design.py "$d"; done
+          uv run python tools/trace.py
+          uv run python tools/lint_tests.py
+          uv run python tools/lint_tests.py tests/_bad_examples --expect
+      - name: Контракт сервиса не изменился
+        continue-on-error: true   # изменение API - повод разобраться, а не причина не гонять тесты
+        run: uv run python tools/check_contract.py
+      - name: Тесты API и UI
+        id: tests
+        continue-on-error: true
+        run: uv run pytest --alluredir=allure-results
+      - name: Тесты на известные баги сервиса (ожидаемо красные)
+        continue-on-error: true
+        run: uv run pytest -m known_bug --alluredir=allure-results
+      - name: Отчет Allure 3
+        if: always()
+        run: npx allure generate allure-results
+      - uses: actions/upload-pages-artifact@v3
+        if: always() && github.ref == 'refs/heads/main'
+        with:
+          path: allure-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-report
+          path: allure-report
+      - name: Итог
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "Основные тесты упали - смотри отчет Allure (артефакт allure-report или GitHub Pages)"
+          exit 1
+
+  pages:
+    needs: tests
+    if: always() && github.ref == 'refs/heads/main' && needs.tests.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
