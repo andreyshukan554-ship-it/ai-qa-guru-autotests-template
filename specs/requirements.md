@@ -49,3 +49,6 @@
 
 ### BS-12. Вход: длина пароля
 `POST /practice/login` с телом `{"username", "password"}`: пароль короче 8 символов - 422, иначе 200 и `{"status": "ok"}`.
+`POST /practice/login` с телом `{"username", "password"}`: пароль 8 символов - 200 и `{"status": "ok"}`.
+`POST /practice/login` с телом `{"username", "password"}`: пароль больше 8 символов - 200 и `{"status": "ok"}`.
+`POST /practice/login` с телом `{"username", "password"}`: пароль не заполнен - 422.
