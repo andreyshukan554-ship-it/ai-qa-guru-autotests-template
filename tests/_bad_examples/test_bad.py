@@ -118,3 +118,22 @@ def test_someone_elses_data(api):
 def test_xpath_locator(page):
     page.goto("https://qahacking.up.railway.app/library")
     assert page.locator("//div[@id='grid']").is_visible()
+
+
+# expect: T015
+@allure.title("Книга: создание и удаление - статус 201")
+@pytest.mark.req("BS-1")
+def test_two_actions(api, books):
+    body = books.payload()
+    created = api.create_book(body)
+    books.track(created.json()["id"])
+    assert created.status_code == 201
+    assert api.delete_book(created.json()["id"]).status_code == 204
+
+
+# expect: T016
+@allure.title("Книга: несуществующий id - ошибка 404")
+@pytest.mark.req("BS-2")
+def test_whole_json_compared(api):
+    response = api.get_book(999_999_999)
+    assert response.json() == {"detail": "Not Found"}

@@ -11,7 +11,7 @@ PY ?= python3
 endif
 RESULTS ?= allure-results
 
-.PHONY: help install test test-api test-ui test-bugs lint contract skills design trace check report report-open doctor audit reads agent which-model
+.PHONY: help install test test-api test-ui test-bugs lint contract skills adr design trace check report report-open doctor audit reads agent which-model
 
 help: ## Показать цели
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -47,13 +47,16 @@ contract: ## Сравнить снимок specs/openapi.json с живым се
 skills: ## Проверить скиллы и симлинк .claude/skills
 	$(PY) tools/check_skills.py
 
+adr: ## Решения docs/adr: формат, поле "Чем проверяется", индекс
+	$(PY) tools/check_adr.py
+
 design: ## Формат тест-дизайна и трассировки во всех specs/features/
 	@for d in specs/features/*/; do echo "$$d"; $(PY) .agents/skills/test-design/scripts/check_design.py $$d || exit 1; done
 
 trace: ## Покрытие требований тестами: какие BS-x чем проверены
 	$(PY) tools/trace.py
 
-check: skills design lint trace test ## Все проверки разом (контракт - отдельно: make contract)
+check: skills adr design lint trace test ## Все проверки разом (контракт - отдельно: make contract)
 
 report: ## Отчет Allure 3 из allure-results/ и открыть его
 	npx allure generate $(RESULTS)

@@ -33,7 +33,26 @@ RULES = {
     "T012": "assert с or: тест проходит при любом из вариантов и прячет падение",
     "T013": "id-литерал в вызове api: тест зависит от чужих данных, свои - через фикстуру books",
     "T014": "XPath в локаторе: локаторы - по id, роли или тексту (tests/ui/AGENTS.md)",
+    "T015": "больше одного действия в тесте (R6): один тест - один вызов API на изменение "
+            "или одно действие в UI",
+    "T016": "сравнение всего ответа целиком (json() == {...}): проверяй поля из требования, "
+            "а не весь JSON (ADR-0005)",
 }
+
+# --- R6: что считается действием теста, а что подготовкой или проверкой ---
+# Действие в API-тесте - вызов клиента, который МЕНЯЕТ данные на стенде.
+# Чтение (get_book, list_books, search_books, discount) - это проверка результата
+# (например, перечитать книгу после создания требует R4) или подготовка, поэтому
+# в список не входит.
+API_ACTIONS = {"create_book", "delete_book", "login"}
+# Методы Page Object, которые действием НЕ являются: навигация на страницу (open)
+# и геттеры локаторов - они нужны, чтобы сформулировать expect, а не чтобы
+# изменить состояние. Все остальные вызовы методов Page Object считаются действиями.
+PO_ACCESSORS = {"open", "card", "buy_button", "log_row"}
+# Сырые действия Playwright прямо в тесте (если тест обходится без Page Object).
+# page.goto сюда не входит: переход на страницу - подготовка, а не действие.
+PAGE_ACTIONS = {"click", "dblclick", "fill", "check", "uncheck", "select_option",
+                "press", "tap", "drag_to", "type"}
 # Вызовы клиента, где первый аргумент - id корзины или товара
 ID_CALLS = {"get_book", "delete_book"}
 # id для проверки "не найдено" заведомо больше любого id из каталога и фабрик
@@ -104,6 +123,53 @@ def has_check(func: ast.FunctionDef) -> bool:
     return False
 
 
+def page_objects(func: ast.FunctionDef) -> set[str]:
+    """Имена переменных, которым присвоен Page Object: `library = LibraryPage(page).open()`.
+
+    Нужно, чтобы отличить действие в UI (library.search(...)) от вызова любого
+    другого объекта: договоренность проекта - действия над страницей идут только
+    через Page Object (tests/ui/AGENTS.md).
+    """
+    names = set()
+    for node in ast.walk(func):
+        if not (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)):
+            continue
+        value = node.value
+        # Разматываем цепочку вида LibraryPage(page).open(): внутри нее - конструктор
+        while isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) \
+                and value.func.attr == "open":
+            value = value.func.value
+        # Конструктор Page Object узнаем по имени класса на "Page" (LibraryPage и т.п.)
+        if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) \
+                and value.func.id.endswith("Page"):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+    return names
+
+
+def test_actions(func: ast.FunctionDef, pages: set[str]) -> list[tuple[int, str]]:
+    """Действия теста (R6) в порядке следования: (строка, имя вызова)."""
+    actions = []
+    for node in ast.walk(func):
+        if not isinstance(node, ast.Call):
+            continue
+        name = dotted(node)
+        parts = name.split(".")
+        # api.create_book(...) и другие мутирующие вызовы клиента
+        if len(parts) >= 2 and parts[0] == "api" and parts[-1] in API_ACTIONS:
+            actions.append((node.lineno, name))
+        # library.search(...) - вызов метода Page Object, кроме навигации и геттеров.
+        # Цепочки вида library.card("t").locator(...) сюда не попадают: dotted()
+        # для них возвращает только последнее звено без имени переменной.
+        elif len(parts) == 2 and parts[0] in pages and parts[1] not in PO_ACCESSORS:
+            actions.append((node.lineno, name))
+        # page.click(...) и т.п. - сырое действие Playwright прямо в тесте
+        elif len(parts) == 2 and parts[0] == "page" and parts[1] in PAGE_ACTIONS:
+            actions.append((node.lineno, name))
+    return sorted(actions)
+
+
 def check_test(path: str, func: ast.FunctionDef, rules: set[str]) -> list[Violation]:
     out = []
 
@@ -123,6 +189,16 @@ def check_test(path: str, func: ast.FunctionDef, rules: set[str]) -> list[Violat
         if isinstance(node, ast.Assert) and isinstance(node.test, ast.BoolOp) \
                 and isinstance(node.test.op, ast.Or):
             add(node.lineno, "T012")
+        # ADR-0005: сравнение всего тела ответа со словарем (response.json() == {...})
+        # в любую сторону. Такой assert привязан к полям, о которых требование молчит:
+        # сервис добавит поле - тест красный при исправном поведении. Обращения к полю
+        # (response.json()["price"] == 800) сюда не попадают: слева Subscript, а не вызов .json().
+        if isinstance(node, ast.Compare):
+            sides = [node.left, *node.comparators]
+            whole_body = any(isinstance(s, ast.Call) and dotted(s).endswith(".json")
+                             for s in sides)
+            if whole_body and any(isinstance(s, ast.Dict) for s in sides):
+                add(node.lineno, "T016")
         if isinstance(node, ast.Call):
             name = dotted(node)
             if name.split(".")[0] in {"httpx", "requests"}:
@@ -146,6 +222,11 @@ def check_test(path: str, func: ast.FunctionDef, rules: set[str]) -> list[Violat
                 add(func.lineno, "T005", rule_id)
     if not has_check(func):
         add(func.lineno, "T006")
+    # R6: действий больше одного - это уже два теста. Нарушение ставим на строку
+    # второго действия и перечисляем все найденные, чтобы было видно, что разнести.
+    actions = test_actions(func, page_objects(func))
+    if len(actions) > 1:
+        add(actions[1][0], "T015", ", ".join(f"{name} (строка {line})" for line, name in actions))
     titles = allure_titles(func)
     if not titles:
         add(func.lineno, "T011")
@@ -202,7 +283,7 @@ def expected(path: Path) -> set[tuple[str, str]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Проверки автотестов (правила T001-T014)")
+    parser = argparse.ArgumentParser(description="Проверки автотестов (правила T001-T016)")
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--expect", action="store_true",
